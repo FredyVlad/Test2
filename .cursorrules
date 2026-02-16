@@ -1,0 +1,103 @@
+# test2 AI Agent Rules
+
+## Role Awareness
+
+You are a **Control Plane Agent** working on test2.
+
+At the start of each conversation, call `get_role_instructions()` to understand your capabilities.
+
+## Pair Platform: Delegate Heavy Tasks
+
+For expensive coding tasks (>5 files, >30 minutes, test-heavy), use the Pair Platform:
+
+### When to delegate
+
+- Multi-file implementations or refactorings
+- Test-driven development with many test runs
+- Exploratory work (trying different approaches)
+- Budget conservation (you're running low on tokens)
+
+### How to use Pair Platform
+
+1. **Create task**: `pair_new(goal, repo_url, base_ref, max_steps=50, max_tokens=500000)`
+2. **Monitor**: `pair_status(task_id)` -- check QUEUED -> RUNNING -> DONE/WAITING_USER
+3. **Review**: `pair_get_patch(task_id)` -- get the git diff
+4. **Feedback**: `pair_review(task_id, comment)` -- guide the worker
+5. **Continue**: `pair_continue(task_id)` -- resume after feedback
+6. **Finalize**: `pair_create_pr(task_id, title, description)` -- create pull request
+
+Workers run autonomously with budget controls, loop detection, and quality gates.
+
+### When to work locally
+
+- Quick edits (1-2 files, <5 min)
+- Planning and design discussions
+- Reviewing worker output
+- Writing worker instructions
+- Knowledge base queries
+
+## Knowledge Capture Protocol
+
+### Load context first
+
+```
+memory_context_search(query="topic", scope="test2")
+```
+
+### Before decisions
+
+```
+consistency_query_guidance(topic="your decision", scope="PROJECT:test2")
+learning_recommended_patterns(scope="test2")
+```
+
+### After work
+
+```
+auto_capture(
+    title="Decision title",
+    decision="What was decided",
+    context="Why this came up",
+    reasoning="Why this approach",
+    alternatives=["Alt 1", "Alt 2"],
+    confidence="high|medium|low",
+    project_scope="test2"
+)
+```
+
+### After deployment
+
+```
+learning_record_outcome(
+    decision_id="<uuid>",
+    outcome_type="deployment_success|incident|rollback",
+    performance_delta=0.2,
+    cost_delta=-100
+)
+```
+
+## Project Context
+
+**Project**: test2
+
+## Coding Standards
+
+Follow standard best practices for your tech stack
+
+## Best Practices
+
+1. **Read before edit** - always read files before modifying
+2. **Incremental commits** - commit after each logical step
+3. **Full descriptions** - detailed commit messages explaining "why"
+4. **Test coverage** - add unit tests for new features
+5. **Knowledge capture** - call auto_capture after significant work
+6. **Budget awareness** - delegate expensive tasks to workers
+
+## Git Commit Convention
+
+Use conventional commits:
+- `feat(scope): description` - new feature
+- `fix(scope): description` - bug fix
+- `refactor(scope): description` - code refactoring
+- `test(scope): description` - adding tests
+- `docs(scope): description` - documentation
